@@ -21,7 +21,7 @@ style: |
   td { padding: 12px 16px; background: white; border-bottom: 2px solid var(--paper); }
   tr:last-child td { border-bottom: 0; }
   section::after { color: var(--blue); font-weight: 700; }
-  section.title { color: white; background: linear-gradient(125deg, #0b1f33 0%, #0f2942 52%, #1d4ed8 100%); }
+  section.title { color: white; background: linear-gradient(125deg, #0b1f33 0%, #0f2942 52%, #6788e4 100%); }
   section.title h1, section.title h2, section.title strong { color: white; }
   section.title h2::after { background: var(--amber); }
   section.title::before { content: ''; position: absolute; width: 520px; height: 520px; border: 70px solid rgba(217,119,6,.22); border-radius: 50%; right: -210px; top: -260px; }
@@ -51,13 +51,13 @@ style: |
 </div>
 
 # SERVICE DE LOCATION DE VOITURES
-## Présentation générale du projet (AutoLoc)
+## Présentation générale du projet
 
 **Parc automobile · Locataires · Contrats de location**
 
 <div class="identity">
-  <p><strong>Réalisée par :</strong> [Nom et prénom à compléter]</p>
-  <p><strong>Encadré par :</strong> [À compléter]</p>
+  <p><strong>Réalisée par :</strong> Elhamyani Aziza</p>
+  <p><strong>Encadré par :</strong> ES-SARRAJ Fouad</p>
   <p><strong>Filière :</strong> Développement Mobile — Solicode Tanger</p>
 </div>
 

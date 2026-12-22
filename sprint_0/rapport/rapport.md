@@ -111,7 +111,8 @@ Le backlog est priorisé selon MoSCoW : Must Have (67 points), Should Have (23 p
 
 L'adoption du Design Thinking complète Scrum en plaçant les besoins réels des visiteurs, des agents de location et des administrateurs au cœur de la conception.
 
-![Design Thinking](assets/design_thinking.jpg)
+![Design Thinking](assets/design_thinking.png
+)
 
 *Figure : Méthodologie Design Thinking*
 
