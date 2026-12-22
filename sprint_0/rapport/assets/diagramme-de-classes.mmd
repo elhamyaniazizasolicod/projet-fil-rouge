@@ -1,0 +1,57 @@
+classDiagram
+    class CategorieVehicule {
+        +int id
+        +string nom
+        +string description
+        +decimal tarif_journalier_ref
+        +bool actif
+    }
+    class Vehicule {
+        +int id
+        +int categorie_vehicule_id
+        +string immatriculation
+        +string marque
+        +string modele
+        +int annee
+        +string carburant
+        +string boite_vitesse
+        +int nb_places
+        +decimal prix_jour
+        +int kilometrage
+        +string statut
+        +bool actif
+        +string description
+        +string image
+    }
+    class Locataire {
+        +int id
+        +string nom
+        +string prenom
+        +string email
+        +string telephone
+        +string cin_passeport
+        +string numero_permis
+        +date date_expiration_permis
+        +string adresse
+        +bool actif
+    }
+    class ContratLocation {
+        +int id
+        +string numero_contrat
+        +int locataire_id
+        +int vehicule_id
+        +date date_debut
+        +date date_fin_prevue
+        +date date_retour_reelle
+        +int kilometrage_depart
+        +int kilometrage_retour
+        +decimal prix_jour_applique
+        +decimal caution
+        +decimal montant_total
+        +string statut
+        +string notes
+    }
+
+    CategorieVehicule "1" --> "*" Vehicule : classe
+    Locataire "1" --> "*" ContratLocation : signe
+    Vehicule "1" --> "*" ContratLocation : fait l objet de

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLoc — Service de Location de Voitures (Maquette Sprint 0)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F2942',
+            brand: '#1D4ED8',
+            amberAccent: '#D97706',
+            surface: '#F8FAFC',
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'system-ui', 'sans-seri            f'],
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    .card-lift { transition: transform 200ms ease, box-shadow 200ms ease; }
+    .card-lift:hover { transform: translateY(-3px); box-shadow: 0 18px 35px -15px rgba(15, 41, 66, 0.22); }
+  </style>
+</head>
+<body class="bg-surface text-slate-900 font-sans antialiased" x-data="autoLocApp()" @keydown.escape.window="closeModal()">
+
+  <!-- En-tête collant -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#accueil" class="flex items-center gap-2.5 group">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-navy text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2" />
+            <circle cx="6.5" cy="16.5" r="2.5" />
+            <circle cx="16.5" cy="16.5" r="2.5" />
+          </svg>
+        </span>
+        <span class="font-display font-bold text-xl tracking-tight text-navy">Auto<span class="text-brand">Loc</span></span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-700" aria-label="Navigation principale">
+        <a href="#accueil" class="hover:text-brand transition">Accueil</a>
+        <a href="#categories" class="hover:text-brand transition">Catégories</a>
+        <a href="#vehicules" class="hover:text-brand transition">Véhicules</a>
+        <a href="#processus" class="hover:text-brand transition">Processus</a>
+        <a href="#gestion" class="hover:text-brand transition">Espace gestion</a>
+      </nav>
+
+      <div class="hidden lg:flex items-center gap-3">
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Maquette Sprint 0</span>
+        <a href="#gestion" class="px-4 py-2 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-brand transition">Aperçu Agence</a>
+      </div>
+
+      <button type="button" class="lg:hidden p-2 rounded-xl text-navy hover:bg-slate-100" @click="mobileMenu = !mobileMenu" :aria-expanded="mobileMenu.toString()" aria-label="Ouvrir le menu">
+        <svg x-show="!mobileMenu" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg x-show="mobileMenu" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Menu mobile -->
+    <div x-show="mobileMenu" x-cloak x-transition class="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
+      <a href="#accueil" @click="mobileMenu = false" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100">Accueil</a>
+      <a href="#categories" @click="mobileMenu = false" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100">Catégories</a>
+      <a href="#vehicules" @click="mobileMenu = false" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100">Véhicules</a>
+      <a href="#processus" @click="mobileMenu = false" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100">Processus</a>
+      <a href="#gestion" @click="mobileMenu = false" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100">Espace gestion</a>
+    </div>
+  </header>
+
+  <!-- Hero avec barre de recherche -->
+  <section id="accueil" class="relative overflow-hidden bg-gradient-to-br from-navy via-[#133A5E] to-[#1D4ED8] text-white">
+    <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full border-[48px] border-amber-400/15 pointer-events-none"></div>
+    <div class="absolute -left-20 bottom-0 w-72 h-72 rounded-full bg-sky-400/10 blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative z-10">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white/15 border border-white/20 mb-5">
+          Projet Fil Rouge · Données d'exemple illustratives
+        </span>
+        <h1 class="font-display font-bold text-3xl sm:text-5xl leading-tight tracking-tight">
+          Louez le bon véhicule, pilotez chaque contrat en toute sérénité.
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-slate-200 max-w-2xl">
+          Catalogue filtrable par catégorie, motorisation et boîte de vitesse, gestion centralisée des locataires et contrôle automatique des contrats de location.
+        </p>
+      </div>
+
+      <!-- Barre de recherche & filtres -->
+      <div class="mt-8 bg-white text-slate-900 rounded-2xl shadow-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="lg:col-span-2">
+          <label for="search-input" class="block text-xs font-semibold text-slate-500 mb-1">Marque ou modèle</label>
+          <input id="search-input" type="text" x-model="search" placeholder="Ex : Clio, Dacia, Peugeot, Tucson..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand" />
+        </div>
+        <div>
+          <label for="cat-select" class="block text-xs font-semibold text-slate-500 mb-1">Catégorie</label>
+          <select id="cat-select" x-model="selectedCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand">
+            <option value="">Toutes catégories</option>
+            <template x-for="cat in categories" :key="cat.id">
+              <option :value="cat.nom" x-text="cat.nom"></option>
+            </template>
+          </select>
+        </div>
+        <div>
+          <label for="fuel-select" class="block text-xs font-semibold text-slate-500 mb-1">Carburant</label>
+          <select id="fuel-select" x-model="selectedFuel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand">
+            <option value="">Tous</option>
+            <option value="Essence">Essence</option>
+            <option value="Diesel">Diesel</option>
+            <option value="Hybride">Hybride</option>
+            <option value="Électrique">Électrique</option>
+          </select>
+        </div>
+        <div>
+          <label for="gear-select" class="block text-xs font-semibold text-slate-500 mb-1">Boîte de vitesse</label>
+          <select id="gear-select" x-model="selectedGearbox" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand">
+            <option value="">Toutes</option>
+            <option value="Manuelle">Manuelle</option>
+            <option value="Automatique">Automatique</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-200">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+          <input type="checkbox" x-model="onlyAvailable" class="rounded border-white/40 text-amberAccent focus:ring-amberAccent" />
+          <span>Afficher uniquement les véhicules disponibles</span>
+        </label>
+        <button type="button" x-show="hasActiveFilters()" @click="resetFilters()" class="underline underline-offset-4 hover:text-white font-medium">Réinitialiser les filtres</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catégories rapides -->
+  <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand">Table categorie_vehicule</p>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-navy mt-1">Catégories de véhicules</h2>
+      </div>
+      <p class="text-sm text-slate-600">Cliquez sur une catégorie pour filtrer instantanément le parc.</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2.5">
+      <button type="button" @click="selectedCategory = ''" :class="selectedCategory === '' ? 'bg-navy text-white border-navy' : 'bg-white text-slate-700 border-slate-200 hover:border-brand'" class="px-4 py-2 rounded-full text-sm font-semibold border transition">
+        Toutes (<span x-text="vehicles.length"></span>)
+      </button>
+      <template x-for="cat in categories" :key="cat.id">
+        <button type="button" @click="toggleCategory(cat.nom)" :class="selectedCategory === cat.nom ? 'bg-brand text-white border-brand' : 'bg-white text-slate-700 border-slate-200 hover:border-brand'" class="px-4 py-2 rounded-full text-sm font-semibold border transition flex items-center gap-2">
+          <span x-text="cat.nom"></span>
+          <span class="text-xs opacity-80" x-text="'dès ' + cat.tarif_ref + ' MAD/j'"></span>
+        </button>
+      </template>
+    </div>
+  </section>
+
+  <!-- Grille des véhicules -->
+  <section id="vehicules" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand">Table vehicule</p>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-navy mt-1">Parc automobile (exemples)</h2>
+      </div>
+      <p class="text-sm font-medium text-slate-600">
+        <span class="font-mono font-semibold text-navy" x-text="filteredVehicles.length"></span>
+        véhicule(s) affiché(s) sur <span x-text="vehicles.length"></span>
+      </p>
+    </div>
+
+    <!-- État vide -->
+    <div x-show="filteredVehicles.length === 0" x-cloak class="bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center">
+      <p class="font-display font-bold text-xl text-navy">Aucun véhicule ne correspond à vos critères.</p>
+      <p class="text-sm text-slate-600 mt-2">Essayez d'élargir votre recherche ou réinitialisez les filtres.</p>
+      <button type="button" @click="resetFilters()" class="mt-5 px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-navy transition">
+        Réinitialiser les filtres
+      </button>
+    </div>
+
+    <!-- Cartes -->
+    <div x-show="filteredVehicles.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <template x-for="car in filteredVehicles" :key="car.id">
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-lift flex flex-col">
+          <!-- Illustration SVG hors ligne -->
+          <div class="relative h-44 flex items-center justify-center p-5" :style="'background:' + car.bg">
+            <span class="absolute top-3 left-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-white/90 text-navy shadow-sm" x-text="car.categorie"></span>
+            <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm" :class="statusBadgeClass(car.statut)" x-text="statusLabel(car.statut)"></span>
+            <svg class="w-48 h-24 text-white drop-shadow-md" viewBox="0 0 240 110" fill="none" aria-hidden="true">
+              <path d="M22 68 L36 44 Q42 34 56 32 L134 30 Q152 30 166 42 L192 56 L216 62 Q226 65 226 75 L224 84 L18 84 L18 76 Q18 71 22 68 Z" fill="currentColor" fill-opacity="0.92"/>
+              <path d="M56 38 L128 36 Q142 36 153 45 L168 56 L46 56 Z" fill="#0F2942" fill-opacity="0.55"/>
+              <circle cx="64" cy="84" r="16" fill="#0F2942"/>
+              <circle cx="64" cy="84" r="8" fill="#E2E8F0"/>
+              <circle cx="182" cy="84" r="16" fill="#0F2942"/>
+              <circle cx="182" cy="84" r="8" fill="#E2E8F0"/>
+              <rect x="208" y="66" width="12" height="5" rx="2" fill="#FDE68A"/>
+            </svg>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-display font-bold text-lg text-navy" x-text="car.marque + ' ' + car.modele"></h3>
+                <p class="text-xs font-mono text-slate-500 mt-0.5" x-text="car.immatriculation + ' · ' + car.annee"></p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-display font-bold text-xl text-brand leading-none"><span x-text="car.prix_jour"></span> <span class="text-xs font-semibold text-slate-500">MAD</span></p>
+                <p class="text-[11px] text-slate-500 mt-0.5">par jour</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600">
+              <div class="bg-slate-50 rounded-lg px-2 py-1.5 text-center font-medium" x-text="car.carburant"></div>
+              <div class="bg-slate-50 rounded-lg px-2 py-1.5 text-center font-medium" x-text="car.boite_vitesse"></div>
+              <div class="bg-slate-50 rounded-lg px-2 py-1.5 text-center font-medium" x-text="car.nb_places + ' places'"></div>
+            </div>
+
+            <button type="button" @click="openModal(car)" class="mt-5 w-full py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-brand transition">
+              Voir la fiche &amp; estimer
+            </button>
+          </div>
+        </article>
+      </template>
+    </div>
+  </section>
+
+  <!-- Processus en 3 étapes -->
+  <section id="processus" class="bg-white border-y border-slate-200 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-10">
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand">Parcours métier</p>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-navy mt-1">Du catalogue au retour du véhicule</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl bg-surface border border-slate-200">
+          <span class="font-mono text-sm font-semibold text-brand">01</span>
+          <h3 class="font-display font-bold text-lg text-navy mt-2">Choisir le véhicule</h3>
+          <p class="text-sm text-slate-600 mt-2">Le catalogue filtre par catégorie, motorisation, boîte de vitesse et affiche le statut réel de chaque voiture.</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-surface border border-slate-200">
+          <span class="font-mono text-sm font-semibold text-brand">02</span>
+          <h3 class="font-display font-bold text-lg text-navy mt-2">Vérifier le locataire</h3>
+          <p class="text-sm text-slate-600 mt-2">La fiche locataire contrôle l'unicité (email, CIN/passeport, permis) et bloque tout permis expiré ou compte inactif.</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-surface border border-slate-200">
+          <span class="font-mono text-sm font-semibold text-brand">03</span>
+          <h3 class="font-display font-bold text-lg text-navy mt-2">Émettre &amp; clôturer le contrat</h3>
+          <p class="text-sm text-slate-600 mt-2">Vérification anti-chevauchement, calcul serveur du montant total et suivi du kilométrage au départ puis au retour.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aperçu espace gestion (4 tables) -->
+  <section id="gestion" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="mb-8">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand">Espace agence — aperçu du modèle (4 tables)</p>
+      <h2 class="font-display font-bold text-2xl sm:text-3xl text-navy mt-1">Vue synthétique des données métier (exemples)</h2>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-mono text-slate-500">categorie_vehicule</p>
+        <p class="font-display font-bold text-3xl text-navy mt-2" x-text="categories.length"></p>
+        <p class="text-xs text-slate-600 mt-1">Catégories actives</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-mono text-slate-500">vehicule</p>
+        <p class="font-display font-bold text-3xl text-emerald-700 mt-2" x-text="vehicles.filter(v => v.statut === 'disponible').length + '/' + vehicles.length"></p>
+        <p class="text-xs text-slate-600 mt-1">Véhicules disponibles</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-mono text-slate-500">locataire</p>
+        <p class="font-display font-bold text-3xl text-navy mt-2" x-text="sampleContracts.length"></p>
+        <p class="text-xs text-slate-600 mt-1">Locataires liés (exemples)</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <p class="text-xs font-mono text-slate-500">contrat_location</p>
+        <p class="font-display font-bold text-3xl text-brand mt-2" x-text="sampleContracts.filter(c => c.statut === 'en_cours').length"></p>
+        <p class="text-xs text-slate-600 mt-1">Contrat(s) en cours</p>
+      </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-navy">Derniers contrats (exemples illustratifs)</h3>
+        <span class="text-xs text-slate-500 font-mono">contrat_location</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+            <tr>
+              <th class="px-5 py-3">N° Contrat</th>
+              <th class="px-5 py-3">Locataire</th>
+              <th class="px-5 py-3">Véhicule</th>
+              <th class="px-5 py-3">Période</th>
+              <th class="px-5 py-3 text-right">Montant total</th>
+              <th class="px-5 py-3">Statut</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <template x-for="c in sampleContracts" :key="c.numero">
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-5 py-3.5 font-mono text-xs font-semibold text-navy" x-text="c.numero"></td>
+                <td class="px-5 py-3.5 font-medium" x-text="c.locataire"></td>
+                <td class="px-5 py-3.5 text-slate-600" x-text="c.vehicule"></td>
+                <td class="px-5 py-3.5 text-slate-600 text-xs font-mono" x-text="c.periode"></td>
+                <td class="px-5 py-3.5 text-right font-semibold text-navy" x-text="c.total + ' MAD'"></td>
+                <td class="px-5 py-3.5">
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full" :class="contractBadgeClass(c.statut)" x-text="contractLabel(c.statut)"></span>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pied de page -->
+  <footer class="bg-navy text-slate-300 py-10 mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <p class="font-display font-bold text-lg text-white">AutoLoc — Service de Location de Voitures</p>
+        <p class="text-xs text-slate-400 mt-1">Maquette interactive Sprint 0 · Modèle 4 tables : categorie_vehicule, vehicule, locataire, contrat_location.</p>
+      </div>
+      <p class="text-xs text-slate-400">Contenu illustratif — aucune base de données connectée à ce stade.</p>
+    </div>
+  </footer>
+
+  <!-- Modale de fiche véhicule & estimateur -->
+  <div x-show="activeVehicle" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" :aria-label="activeVehicle ? activeVehicle.marque + ' ' + activeVehicle.modele : 'Fiche véhicule'">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" @click="closeModal()"></div>
+    <div class="relative bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden z-10" x-show="activeVehicle">
+      <div class="p-6 text-white flex items-start justify-between" :style="activeVehicle ? 'background:' + activeVehicle.bg : ''">
+        <div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/20" x-text="activeVehicle?.categorie"></span>
+          <h3 class="font-display font-bold text-2xl mt-2" x-text="activeVehicle ? activeVehicle.marque + ' ' + activeVehicle.modele : ''"></h3>
+          <p class="text-xs font-mono text-white/85 mt-1" x-text="activeVehicle ? activeVehicle.immatriculation + ' · Année ' + activeVehicle.annee : ''"></p>
+        </div>
+        <button type="button" @click="closeModal()" aria-label="Fermer la fiche" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
+          <div class="bg-slate-50 rounded-xl p-2.5">
+            <p class="text-slate-500">Carburant</p>
+            <p class="font-semibold text-navy mt-0.5" x-text="activeVehicle?.carburant"></p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5">
+            <p class="text-slate-500">Boîte</p>
+            <p class="font-semibold text-navy mt-0.5" x-text="activeVehicle?.boite_vitesse"></p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5">
+            <p class="text-slate-500">Places</p>
+            <p class="font-semibold text-navy mt-0.5" x-text="activeVehicle?.nb_places"></p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5">
+            <p class="text-slate-500">Kilométrage</p>
+            <p class="font-semibold text-navy mt-0.5" x-text="activeVehicle ? activeVehicle.kilometrage.toLocaleString('fr-FR') + ' km' : ''"></p>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-600" x-text="activeVehicle?.description"></p>
+
+        <!-- Estimateur de coût -->
+        <div class="rounded-xl border border-slate-200 bg-surface p-4 space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand">Estimer le montant (exemple)</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="est-start" class="block text-xs text-slate-600 mb-1">Date de début</label>
+              <input id="est-start" type="date" x-model="startDate" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white" />
+            </div>
+            <div>
+              <label for="est-end" class="block text-xs text-slate-600 mb-1">Date de fin prévue</label>
+              <input id="est-end" type="date" x-model="endDate" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white" />
+            </div>
+          </div>
+
+          <template x-if="rentalDays > 0">
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+              <span class="text-sm text-slate-600"><strong x-text="rentalDays"></strong> jour(s) × <span x-text="activeVehicle?.prix_jour"></span> MAD</span>
+              <span class="font-display font-bold text-xl text-navy" x-text="estimatedTotal + ' MAD'"></span>
+            </div>
+          </template>
+          <template x-if="rentalDays === 0">
+            <p class="text-xs font-medium text-red-600">La date de fin prévue doit être postérieure ou égale à la date de début.</p>
+          </template>
+          <p class="text-[11px] text-slate-500">Dans l'application Laravel, le prix appliqué est figé et le montant total est toujours calculé côté serveur.</p>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" @click="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function autoLocApp() {
+      const normalize = (value) =>
+        (value || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      return {
+        mobileMenu: false,
+        search: '',
+        selectedCategory: '',
+        selectedFuel: '',
+        selectedGearbox: '',
+        onlyAvailable: false,
+        activeVehicle: null,
+        startDate: '2026-12-22',
+        endDate: '2026-12-25',
+
+        categories: [
+          { id: 1, nom: 'Économique', tarif_ref: 250 },
+          { id: 2, nom: 'Citadine', tarif_ref: 300 },
+          { id: 3, nom: 'Berline', tarif_ref: 480 },
+          { id: 4, nom: 'SUV', tarif_ref: 650 },
+          { id: 5, nom: 'Utilitaire', tarif_ref: 420 },
+        ],
+
+        vehicles: [
+          { id: 1, categorie: 'Économique', marque: 'Dacia', modele: 'Sandero Stepway', annee: 2024, immatriculation: '48215-A-40', carburant: 'Essence', boite_vitesse: 'Manuelle', nb_places: 5, prix_jour: 260, kilometrage: 18400, statut: 'disponible', bg: 'linear-gradient(135deg,#0F2942,#1D4ED8)', description: 'Véhicule polyvalent et économe, adapté aux trajets quotidiens comme aux déplacements interurbains (exemple).' },
+          { id: 2, categorie: 'Citadine', marque: 'Renault', modele: 'Clio 5', annee: 2024, immatriculation: '51903-B-40', carburant: 'Diesel', boite_vitesse: 'Manuelle', nb_places: 5, prix_jour: 320, kilometrage: 24100, statut: 'disponible', bg: 'linear-gradient(135deg,#1E3A8A,#0EA5E9)', description: 'Citadine agile et confortable avec faible consommation, idéale pour la ville (exemple).' },
+          { id: 3, categorie: 'Citadine', marque: 'Peugeot', modele: 'e-208', annee: 2025, immatriculation: '60312-A-40', carburant: 'Électrique', boite_vitesse: 'Automatique', nb_places: 5, prix_jour: 390, kilometrage: 9200, statut: 'loue', bg: 'linear-gradient(135deg,#065F46,#10B981)', description: 'Conduite silencieuse zéro émission avec boîte automatique (exemple).' },
+          { id: 4, categorie: 'Berline', marque: 'Skoda', modele: 'Octavia', annee: 2023, immatriculation: '39140-D-40', carburant: 'Diesel', boite_vitesse: 'Automatique', nb_places: 5, prix_jour: 500, kilometrage: 41200, statut: 'disponible', bg: 'linear-gradient(135deg,#1E293B,#475569)', description: 'Berline spacieuse adaptée aux longs trajets professionnels ou familiaux (exemple).' },
+          { id: 5, categorie: 'SUV', marque: 'Hyundai', modele: 'Tucson', annee: 2025, immatriculation: '72410-A-40', carburant: 'Hybride', boite_vitesse: 'Automatique', nb_places: 5, prix_jour: 680, kilometrage: 12800, statut: 'disponible', bg: 'linear-gradient(135deg,#7C2D12,#D97706)', description: 'SUV hybride moderne offrant espace, confort et sécurité sur route (exemple).' },
+          { id: 6, categorie: 'Utilitaire', marque: 'Renault', modele: 'Kangoo Express', annee: 2023, immatriculation: '28590-C-40', carburant: 'Diesel', boite_vitesse: 'Manuelle', nb_places: 2, prix_jour: 420, kilometrage: 53600, statut: 'en_maintenance', bg: 'linear-gradient(135deg,#334155,#64748B)', description: 'Fourgonnette compacte conçue pour les besoins logistiques et livraisons (exemple).' },
+        ],
+
+        sampleContracts: [
+          { numero: 'LOC-2026-001', locataire: 'Locataire Exemple A', vehicule: 'Peugeot e-208', periode: '2026-12-20 → 2026-12-24', total: 1560, statut: 'en_cours' },
+          { numero: 'LOC-2026-002', locataire: 'Locataire Exemple B', vehicule: 'Dacia Sandero Stepway', periode: '2026-12-26 → 2026-12-29', total: 780, statut: 'en_attente' },
+          { numero: 'LOC-2026-003', locataire: 'Locataire Exemple C', vehicule: 'Skoda Octavia', periode: '2026-12-10 → 2026-12-14', total: 2000, statut: 'termine' },
+        ],
+
+        get filteredVehicles() {
+          const term = normalize(this.search);
+          return this.vehicles.filter((car) => {
+            const matchesSearch = !term || normalize(`${car.marque} ${car.modele} ${car.categorie} ${car.immatriculation}`).includes(term);
+            const matchesCat = !this.selectedCategory || car.categorie === this.selectedCategory;
+            const matchesFuel = !this.selectedFuel || car.carburant === this.selectedFuel;
+            const matchesGear = !this.selectedGearbox || car.boite_vitesse === this.selectedGearbox;
+            const matchesAvail = !this.onlyAvailable || car.statut === 'disponible';
+            return matchesSearch && matchesCat && matchesFuel && matchesGear && matchesAvail;
+          });
+        },
+
+        get rentalDays() {
+          if (!this.startDate || !this.endDate) return 0;
+          const start = new Date(this.startDate + 'T00:00:00');
+          const end = new Date(this.endDate + 'T00:00:00');
+          const diff = Math.round((end - start) / 86400000);
+          return diff >= 0 ? Math.max(1, diff) : 0;
+        },
+
+        get estimatedTotal() {
+          if (!this.activeVehicle || this.rentalDays === 0) return 0;
+          return this.rentalDays * this.activeVehicle.prix_jour;
+        },
+
+        hasActiveFilters() {
+          return Boolean(this.search || this.selectedCategory || this.selectedFuel || this.selectedGearbox || this.onlyAvailable);
+        },
+
+        toggleCategory(name) {
+          this.selectedCategory = this.selectedCategory === name ? '' : name;
+        },
+
+        resetFilters() {
+          this.search = '';
+          this.selectedCategory = '';
+          this.selectedFuel = '';
+          this.selectedGearbox = '';
+          this.onlyAvailable = false;
+        },
+
+        openModal(car) {
+          this.activeVehicle = car;
+        },
+
+        closeModal() {
+          this.activeVehicle = null;
+        },
+
+        statusLabel(status) {
+          return { disponible: 'Disponible', loue: 'Loué', en_maintenance: 'Maintenance', indisponible: 'Indisponible' }[status] || status;
+        },
+
+        statusBadgeClass(status) {
+          return {
+            disponible: 'bg-emerald-100 text-emerald-800',
+            loue: 'bg-amber-100 text-amber-800',
+            en_maintenance: 'bg-slate-200 text-slate-800',
+            indisponible: 'bg-red-100 text-red-800',
+          }[status] || 'bg-slate-100 text-slate-700';
+        },
+
+        contractLabel(status) {
+          return { en_attente: 'En attente', en_cours: 'En cours', termine: 'Terminé', annule: 'Annulé' }[status] || status;
+        },
+
+        contractBadgeClass(status) {
+          return {
+            en_attente: 'bg-amber-100 text-amber-800',
+            en_cours: 'bg-blue-100 text-blue-800',
+            termine: 'bg-emerald-100 text-emerald-800',
+            annule: 'bg-slate-200 text-slate-700',
+          }[status] || 'bg-slate-100 text-slate-700';
+        },
+      };
+    }
+  </script>
+</body>
+</html>

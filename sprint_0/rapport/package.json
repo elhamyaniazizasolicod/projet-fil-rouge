@@ -1,0 +1,17 @@
+{
+  "name": "rapport-location-voitures",
+  "version": "1.0.0",
+  "description": "Compilation modulaire du rapport de projet Service de Location de Voitures",
+  "main": "concat-chapitres.js",
+  "scripts": {
+    "build": "node concat-chapitres.js"
+  },
+  "keywords": [
+    "solicode",
+    "rapport",
+    "markdown",
+    "location-voitures"
+  ],
+  "author": "[Nom et prénom à compléter]",
+  "license": "ISC"
+}
