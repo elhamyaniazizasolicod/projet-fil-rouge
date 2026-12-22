@@ -105,7 +105,7 @@ La gestion manuelle (papier, tableurs dispersés) d'une agence de location favor
 
 <div class="two-col">
   <div>
-    <img src="../rapport/assets/design_thinking.jpg" alt="Les cinq étapes du Design Thinking">
+    <img src="../rapport/assets/design_thinking.png" alt="Les cinq étapes du Design Thinking">
   </div>
   <div>
     <ol>
